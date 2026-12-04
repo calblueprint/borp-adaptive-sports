@@ -12,6 +12,8 @@ const colors = {
   fieldFill: '#F6F6F6',
   controlFill: '#F2F2F2',
   photoPlaceholder: '#EEEEEE',
+  hairline: 'rgba(0, 0, 0, 0.1)',
+  mapLand: '#F2F4EF',
   glass: 'rgba(255, 255, 255, 0.72)',
   glassBorder: 'rgba(255, 255, 255, 0.7)',
 };

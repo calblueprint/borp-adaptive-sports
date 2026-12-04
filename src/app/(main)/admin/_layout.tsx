@@ -1,14 +1,6 @@
 import { Stack } from 'expo-router';
 
+// Admin screens draw their own back button and title, like the rest of the app
 export default function AdminLayout() {
-  return (
-    <Stack>
-      <Stack.Screen name="index" options={{ title: 'Admin dashboard' }} />
-      <Stack.Screen name="sites/[siteId]" options={{ title: 'Site surveys' }} />
-      <Stack.Screen
-        name="surveys/[surveyId]"
-        options={{ title: 'Survey details' }}
-      />
-    </Stack>
-  );
+  return <Stack screenOptions={{ headerShown: false }} />;
 }

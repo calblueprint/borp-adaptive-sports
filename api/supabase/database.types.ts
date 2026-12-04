@@ -23,6 +23,7 @@ export type Database = {
           survey_item_id: string | null;
           uploaded: boolean;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -67,6 +68,7 @@ export type Database = {
           phone_number: string | null;
           role: Database['public']['Enums']['role'];
         };
+        ComputedFields: never;
         Insert: {
           affiliation?: string | null;
           created_at?: string;
@@ -95,25 +97,36 @@ export type Database = {
           county: string | null;
           created_at: string;
           created_by: string;
+          geometry: Json | null;
           id: string;
           lat: number;
           lng: number;
           name: string;
           notes: string | null;
+          osm_id: number | null;
+          osm_synced_at: string | null;
+          osm_tags: Json | null;
+          osm_type: string | null;
           park: string | null;
           surface_type: string | null;
           trail_length_m: number | null;
         };
+        ComputedFields: never;
         Insert: {
           city?: string | null;
           county?: string | null;
           created_at?: string;
           created_by: string;
+          geometry?: Json | null;
           id?: string;
           lat: number;
           lng: number;
           name: string;
           notes?: string | null;
+          osm_id?: number | null;
+          osm_synced_at?: string | null;
+          osm_tags?: Json | null;
+          osm_type?: string | null;
           park?: string | null;
           surface_type?: string | null;
           trail_length_m?: number | null;
@@ -123,11 +136,16 @@ export type Database = {
           county?: string | null;
           created_at?: string;
           created_by?: string;
+          geometry?: Json | null;
           id?: string;
           lat?: number;
           lng?: number;
           name?: string;
           notes?: string | null;
+          osm_id?: number | null;
+          osm_synced_at?: string | null;
+          osm_tags?: Json | null;
+          osm_type?: string | null;
           park?: string | null;
           surface_type?: string | null;
           trail_length_m?: number | null;
@@ -153,6 +171,7 @@ export type Database = {
           survey_id: string;
           type: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -212,6 +231,7 @@ export type Database = {
           version: number;
           visitor_center_notes: string | null;
         };
+        ComputedFields: never;
         Insert: {
           accessible_facilities?: string[] | null;
           accessible_parking_spaces?: string | null;
@@ -307,12 +327,13 @@ export type Database = {
           point_count: number;
           recorded_at: string;
           recorded_by: string;
-          route: Json;
+          route: NonNullable<Json>;
           storage_path: string;
           survey_id: string | null;
           total_distance_meters: number;
           track_bytes: number;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           device_id: string;
@@ -327,7 +348,7 @@ export type Database = {
           point_count: number;
           recorded_at: string;
           recorded_by?: string;
-          route: Json;
+          route: NonNullable<Json>;
           storage_path: string;
           survey_id?: string | null;
           total_distance_meters: number;
@@ -347,7 +368,7 @@ export type Database = {
           point_count?: number;
           recorded_at?: string;
           recorded_by?: string;
-          route?: Json;
+          route?: NonNullable<Json>;
           storage_path?: string;
           survey_id?: string | null;
           total_distance_meters?: number;

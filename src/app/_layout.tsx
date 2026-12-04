@@ -12,7 +12,7 @@ function AuthNavigator() {
   if (isLoading)
     return (
       <ActivityIndicator
-        accessibilityLabel={isLoading ? 'Restoring session' : 'Loading profile'}
+        accessibilityLabel="Restoring session"
         style={{ flex: 1 }}
       />
     );

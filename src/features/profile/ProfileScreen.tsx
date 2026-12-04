@@ -80,7 +80,7 @@ export default function ProfileScreen() {
               accessibilityRole="link"
             >
               <Text style={styles.rowTitle}>Admin dashboard</Text>
-              <Text style={styles.meta}>Review sites and surveys</Text>
+              <Text style={styles.meta}>Review trails and surveys</Text>
             </Pressable>
           </>
         )}

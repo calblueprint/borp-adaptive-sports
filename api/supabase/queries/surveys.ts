@@ -127,13 +127,15 @@ export async function addSurveyItem(
 export type MySurvey = {
   id: string;
   status: string;
+  created_at: string;
+  submitted_at: string | null;
   site: { name: string; lat: number; lng: number } | null;
 };
 
 export async function fetchMySurveys(userId: string): Promise<MySurvey[]> {
   const { data, error } = await supabase
     .from('surveys')
-    .select('id, status, site:sites(name, lat, lng)')
+    .select('id, status, created_at, submitted_at, site:sites(name, lat, lng)')
     .eq('surveyor_id', userId)
     .order('created_at', { ascending: false });
   if (error) throw error;

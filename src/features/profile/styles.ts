@@ -13,8 +13,18 @@ export default StyleSheet.create({
   row: { paddingVertical: 12, gap: 2 },
   rowTitle: { ...typography.p1, fontWeight: '600', color: colors.black },
   error: { ...typography.p2, color: colors.red },
-  surveyRow: { flexDirection: 'row', gap: 12, paddingVertical: 8 },
-  thumb: { width: 64, height: 64, borderRadius: 12 },
+  surveyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 8,
+  },
+  thumb: {
+    width: 56,
+    height: 56,
+    borderRadius: 12,
+    backgroundColor: colors.mapLand,
+  },
   surveyText: { flex: 1, gap: 2 },
   screen: { flex: 1, paddingHorizontal: 16, paddingTop: 8 },
   chips: {

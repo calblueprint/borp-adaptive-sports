@@ -1,20 +1,20 @@
 import type { MySurvey } from '~/api/supabase/queries/surveys';
-import { Image, Text, View } from 'react-native';
-import fillerImage from '~/assets/bp-icon.png';
+import { Text, View } from 'react-native';
+import { formatShortDate, statusLabel } from '@/lib/format';
 import styles from './styles';
 
 export default function SurveyRow({ survey }: { survey: MySurvey }) {
+  const date = formatShortDate(survey.submitted_at ?? survey.created_at);
   return (
     <View style={styles.surveyRow}>
-      <Image source={fillerImage} style={styles.thumb} />
+      <View style={styles.thumb} />
       <View style={styles.surveyText}>
-        <Text style={styles.rowTitle}>
+        <Text style={styles.rowTitle} numberOfLines={1}>
           {survey.site?.name ?? 'Unknown trail'}
         </Text>
         <Text style={styles.meta}>
-          lat: {survey.site?.lat} · lng: {survey.site?.lng}
+          {[statusLabel(survey.status), date].filter(Boolean).join(' · ')}
         </Text>
-        <Text style={styles.meta}>{survey.status}</Text>
       </View>
     </View>
   );
