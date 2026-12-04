@@ -7,12 +7,11 @@ import PinRow from '@/features/survey/PinRow/PinRow';
 import {
   formatMiles,
   formatShortDate,
-  formatValue,
   plural,
   shortName,
   statusLabel,
 } from '@/lib/format';
-import { pinTypeLabel, questionList } from '@/lib/survey';
+import { answerLabel, pinTypeLabel, questionList } from '@/lib/survey';
 import { fetchSurveyDetails } from '~/api/supabase/queries/admin';
 import {
   InfoRow,
@@ -24,6 +23,7 @@ import {
 } from './components';
 import styles from './styles';
 import { useAdminResource } from './useAdminResource';
+import { WebsiteSection } from './WebsiteSection';
 
 const person = (who: SurveyPerson | null) =>
   who ? `${who.name} (${who.email})` : 'Nobody yet';
@@ -92,6 +92,8 @@ export default function AdminSurveyScreen() {
             </View>
           </Section>
 
+          <WebsiteSection details={data} onSent={reload} />
+
           {!!survey.review_notes && (
             <Section label="Review notes">
               <View style={styles.note}>
@@ -126,7 +128,7 @@ export default function AdminSurveyScreen() {
                 <InfoRow
                   key={question.column}
                   label={question.label}
-                  value={formatValue(survey[question.column])}
+                  value={answerLabel(question, survey[question.column])}
                   divider={index > 0}
                   stacked
                 />

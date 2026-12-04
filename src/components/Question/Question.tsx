@@ -37,11 +37,11 @@ function Question({ question, value, error, onChange }: QuestionProps) {
   const text = typeof value === 'string' ? value : '';
   const selectedList = Array.isArray(value) ? value : [];
 
-  const toggle = (opt: string) =>
+  const toggle = (id: number) =>
     onChange(
-      selectedList.includes(opt)
-        ? selectedList.filter(v => v !== opt)
-        : [...selectedList, opt],
+      selectedList.includes(id)
+        ? selectedList.filter(v => v !== id)
+        : [...selectedList, id],
     );
 
   return (
@@ -59,54 +59,30 @@ function Question({ question, value, error, onChange }: QuestionProps) {
         />
       )}
 
-      {question.type === 'number' && (
-        <TextInput
-          style={styles.input}
-          accessibilityLabel={question.label}
-          keyboardType="decimal-pad"
-          value={text}
-          onChangeText={t => onChange(t.replace(/[^0-9.]/g, ''))}
-        />
-      )}
-
-      {question.type === 'boolean' && (
-        <View style={styles.options}>
-          <Option
-            label="Yes"
-            selected={value === true}
-            onPress={() => onChange(true)}
-          />
-          <Option
-            label="No"
-            selected={value === false}
-            onPress={() => onChange(false)}
-          />
-        </View>
-      )}
-
-      {question.type === 'single_select' && (
+      {question.type === 'single' && (
         <View style={styles.options}>
           {question.options?.map(opt => (
             <Option
-              key={opt}
-              label={opt}
-              selected={value === opt}
-              onPress={() => onChange(opt)}
+              key={opt.id}
+              label={opt.label}
+              selected={value === opt.id}
+              // Tapping the chosen option again clears the answer
+              onPress={() => onChange(value === opt.id ? undefined : opt.id)}
             />
           ))}
         </View>
       )}
 
-      {question.type === 'multi_select' && (
+      {question.type === 'multi' && (
         <View style={styles.options}>
           <Text style={styles.hint}>Check all that apply</Text>
           {question.options?.map(opt => (
             <Option
-              key={opt}
-              label={opt}
+              key={opt.id}
+              label={opt.label}
               multi
-              selected={selectedList.includes(opt)}
-              onPress={() => toggle(opt)}
+              selected={selectedList.includes(opt.id)}
+              onPress={() => toggle(opt.id)}
             />
           ))}
         </View>
