@@ -45,8 +45,9 @@ export async function getDeviceId(store: KeyValueStore) {
 
 /**
  * Uploads every saved session that has not been uploaded yet, oldest first.
- * Stops at the first failure (usually no signal on the trail), leaving the
- * rest for the next attempt; the local copy is never touched.
+ * A failed upload is left for the next attempt and the rest are still tried,
+ * so one route that keeps failing can't hold back the others. The local
+ * copy is never touched. Returns the first error, if any upload failed.
  */
 export async function syncTrailSessions(
   store: KeyValueStore,
@@ -59,20 +60,18 @@ export async function syncTrailSessions(
 
   const deviceId = await getDeviceId(store);
   let uploaded = 0;
+  let firstError: Error | null = null;
   for (const entry of pending) {
     const session = await loadTrailSession(store, entry.id);
     if (!session) continue;
     try {
       await upload(session, { deviceId, deviceSessionId: entry.id });
     } catch (error) {
-      return {
-        error: error instanceof Error ? error : new Error(String(error)),
-        index,
-        uploaded,
-      };
+      firstError ??= error instanceof Error ? error : new Error(String(error));
+      continue;
     }
     index = await markTrailSessionSynced(store, entry.id, now());
     uploaded += 1;
   }
-  return { error: null, index, uploaded };
+  return { error: firstError, index, uploaded };
 }

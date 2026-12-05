@@ -48,6 +48,7 @@ export const uploadTrailSession: TrailUploader = async (
   const alreadyThere =
     uploadError !== null &&
     (String((uploadError as { statusCode?: unknown }).statusCode) === '409' ||
+      (uploadError as { status?: unknown }).status === 409 ||
       /already exists|duplicate/i.test(uploadError.message));
   if (uploadError && !alreadyThere) throw new Error(uploadError.message);
 

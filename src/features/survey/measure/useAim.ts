@@ -1,6 +1,5 @@
 import type { AimAssessment, Vector3 } from '@/lib/trail/measure';
 import { useEffect, useRef, useState } from 'react';
-import { Vibration } from 'react-native';
 import { DeviceMotion } from 'expo-sensors';
 import { assessAim, gravityFromMotion } from '@/lib/trail/measure';
 
@@ -53,7 +52,6 @@ export function useAim() {
 
     if (pending) {
       if (assessment.steady) {
-        Vibration.vibrate();
         settlePending(assessment.elevationDegrees);
       } else if (Date.now() - pending.startedAt > LOCK_TIMEOUT_MS) {
         setMessage(

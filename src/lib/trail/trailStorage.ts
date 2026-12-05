@@ -255,12 +255,16 @@ export async function saveTrailSession(
       : summary,
     ...previous.filter(entry => entry.id !== summary.id),
   ];
-  const kept = updated.slice(0, MAX_TRAIL_SESSIONS);
+  // Past the limit, only sessions already uploaded are removed: a route
+  // that hasn't reached Supabase yet is the only copy, so it stays.
+  const kept = updated.filter(
+    (entry, index) => index < MAX_TRAIL_SESSIONS || !entry.syncedAt,
+  );
   await store.setItem(TRAIL_INDEX_STORAGE_KEY, JSON.stringify(kept));
 
   await Promise.all(
     updated
-      .slice(MAX_TRAIL_SESSIONS)
+      .filter(entry => !kept.includes(entry))
       .map(entry => store.removeItem(sessionKey(entry.id))),
   );
   return kept;

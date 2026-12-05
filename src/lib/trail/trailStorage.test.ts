@@ -8,6 +8,7 @@ import {
   encodeSession,
   loadTrailSession,
   loadTrailSessionIndex,
+  markTrailSessionSynced,
   MAX_SESSION_BYTES,
   saveTrailSession,
   sessionId,
@@ -75,7 +76,10 @@ describe('saveTrailSession', () => {
     const sessions = Array.from({ length: MAX_TRAIL_SESSIONS + 2 }, (_, hour) =>
       sessionAt(hour),
     );
-    for (const session of sessions) await saveTrailSession(store, session);
+    for (const session of sessions) {
+      await saveTrailSession(store, session);
+      await markTrailSessionSynced(store, sessionId(session), 'uploaded');
+    }
 
     const index = await loadTrailSessionIndex(store);
     expect(index).toHaveLength(MAX_TRAIL_SESSIONS);
@@ -84,6 +88,20 @@ describe('saveTrailSession', () => {
     expect(await loadTrailSession(store, sessionId(sessions[0]))).toBeNull();
     expect(await loadTrailSession(store, sessionId(sessions[1]))).toBeNull();
     expect(store.items.size).toBe(MAX_TRAIL_SESSIONS + 1);
+  });
+
+  it('never removes a session that has not been uploaded', async () => {
+    const store = new MemoryStore();
+    const sessions = Array.from({ length: MAX_TRAIL_SESSIONS + 2 }, (_, hour) =>
+      sessionAt(hour),
+    );
+    for (const session of sessions) await saveTrailSession(store, session);
+
+    const index = await loadTrailSessionIndex(store);
+    expect(index).toHaveLength(MAX_TRAIL_SESSIONS + 2);
+    expect(
+      await loadTrailSession(store, sessionId(sessions[0])),
+    ).not.toBeNull();
   });
 
   it('leaves the index untouched when the session write fails', async () => {

@@ -1,8 +1,10 @@
+import type { TrailSession } from '@/lib/trail/trail';
 import { MemoryStore, sessionFrom, walk } from '@/lib/trail/testFixtures';
 import {
   backfillRoutePreviews,
   loadTrailSessionIndex,
   saveTrailSession,
+  sessionId,
   TRAIL_INDEX_STORAGE_KEY,
 } from '@/lib/trail/trailStorage';
 import {
@@ -42,7 +44,7 @@ describe('syncTrailSessions', () => {
     expect(uploaded).toHaveLength(2);
   });
 
-  it('stops at the first failure and retries later', async () => {
+  it('leaves failed uploads for later and retries them', async () => {
     const store = new MemoryStore();
     await saveTrailSession(store, sessionAt(0));
     await saveTrailSession(store, sessionAt(1));
@@ -59,6 +61,24 @@ describe('syncTrailSessions', () => {
     online = true;
     const retry = await syncTrailSessions(store, upload);
     expect(retry.uploaded).toBe(2);
+  });
+
+  it('still uploads the others when one session keeps failing', async () => {
+    const store = new MemoryStore();
+    const broken = sessionAt(0);
+    await saveTrailSession(store, broken);
+    await saveTrailSession(store, sessionAt(1));
+    const upload: TrailUploader = async (session: TrailSession) => {
+      if (session.recordedAt === broken.recordedAt) throw new Error('rejected');
+    };
+
+    const result = await syncTrailSessions(store, upload);
+    expect(result.uploaded).toBe(1);
+    expect(result.error?.message).toBe('rejected');
+    expect(result.index.find(e => e.id === sessionId(broken))?.syncedAt).toBe(
+      undefined,
+    );
+    expect(result.index.filter(e => e.syncedAt)).toHaveLength(1);
   });
 
   it('uses one device id per install', async () => {

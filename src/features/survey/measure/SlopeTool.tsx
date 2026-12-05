@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import Button from '@/components/Button/Button';
 import TextLink from '@/components/TextLink/TextLink';
-import { formatSlope } from '@/lib/trail/measure';
+import { formatSlope, MAX_SLOPE_PERCENT } from '@/lib/trail/measure';
 import styles from './styles';
 import { useSlopeLevel } from './useSlopeLevel';
 
@@ -30,7 +30,8 @@ export default function SlopeTool({
 }: SlopeToolProps) {
   const level = useSlopeLevel();
   const [readingSince, setReadingSince] = useState<number | null>(null);
-  const [timedOut, setTimedOut] = useState(false);
+  // Why the last "Read slope" didn't save, if it didn't
+  const [failure, setFailure] = useState<string | null>(null);
   const { start, stop } = level;
   const measuring = value === null;
 
@@ -49,6 +50,17 @@ export default function SlopeTool({
     const reading = level.reading;
     if (reading?.steady && Date.now() - readingSince >= FRESH_WINDOW_MS) {
       setReadingSince(null);
+      // The phone counts as flat up to about 45°, which is just over 100%.
+      // No trail is that steep, and the database rejects it.
+      if (
+        reading.runningSlopePercent > MAX_SLOPE_PERCENT ||
+        reading.crossSlopePercent > MAX_SLOPE_PERCENT
+      ) {
+        setFailure(
+          'That reads steeper than 100%. Lay the phone flat on the trail surface and try again.',
+        );
+        return;
+      }
       onChange({
         runningSlopePercent: Math.round(reading.runningSlopePercent * 10) / 10,
         crossSlopePercent: Math.round(reading.crossSlopePercent * 10) / 10,
@@ -60,7 +72,9 @@ export default function SlopeTool({
     if (readingSince === null) return;
     const timer = setTimeout(() => {
       setReadingSince(null);
-      setTimedOut(true);
+      setFailure(
+        'Couldn’t get a steady reading. Set the phone down flat and try again.',
+      );
     }, READ_TIMEOUT_MS);
     return () => clearTimeout(timer);
   }, [readingSince]);
@@ -86,9 +100,7 @@ export default function SlopeTool({
   const isReading = readingSince !== null;
   const status = isReading
     ? 'Hold still… reading'
-    : timedOut
-      ? 'Couldn’t get a steady reading. Set the phone down flat and try again.'
-      : (level.message ?? 'Steady. Tap Read slope.');
+    : (failure ?? level.message ?? 'Steady. Tap Read slope.');
 
   return (
     <View style={styles.card}>
@@ -135,7 +147,7 @@ export default function SlopeTool({
         text={isReading ? 'Reading…' : 'Read slope'}
         variant="secondary"
         onPress={() => {
-          setTimedOut(false);
+          setFailure(null);
           setReadingSince(Date.now());
         }}
         disabled={disabled || isReading || !level.isActive || !reading}
