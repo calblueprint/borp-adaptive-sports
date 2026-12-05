@@ -35,4 +35,10 @@ export default StyleSheet.create({
     paddingTop: 2,
   },
   pinNotesEmpty: { color: colors.textTertiary },
+  pinMeasurements: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    fontVariant: ['tabular-nums'],
+    paddingTop: 2,
+  },
 });

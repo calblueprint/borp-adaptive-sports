@@ -163,34 +163,49 @@ export type Database = {
       survey_items: {
         Row: {
           created_at: string;
+          cross_slope_percent: number | null;
+          distance_m: number | null;
           id: string;
           item_order: number;
           lat: number | null;
           lng: number | null;
           notes: string | null;
+          running_slope_percent: number | null;
           survey_id: string;
           type: string;
+          width_m: number | null;
+          width_method: string | null;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          cross_slope_percent?: number | null;
+          distance_m?: number | null;
           id?: string;
           item_order: number;
           lat?: number | null;
           lng?: number | null;
           notes?: string | null;
+          running_slope_percent?: number | null;
           survey_id: string;
           type: string;
+          width_m?: number | null;
+          width_method?: string | null;
         };
         Update: {
           created_at?: string;
+          cross_slope_percent?: number | null;
+          distance_m?: number | null;
           id?: string;
           item_order?: number;
           lat?: number | null;
           lng?: number | null;
           notes?: string | null;
+          running_slope_percent?: number | null;
           survey_id?: string;
           type?: string;
+          width_m?: number | null;
+          width_method?: string | null;
         };
         Relationships: [
           {
@@ -249,6 +264,8 @@ export type Database = {
           trail_length: string | null;
           trail_length_id: number | null;
           trail_name: string | null;
+          trailhead_width_m: number | null;
+          trailhead_width_method: string | null;
           type_ids: number[] | null;
           updated_at: string;
           van_park: number | null;
@@ -307,6 +324,8 @@ export type Database = {
           trail_length?: string | null;
           trail_length_id?: number | null;
           trail_name?: string | null;
+          trailhead_width_m?: number | null;
+          trailhead_width_method?: string | null;
           type_ids?: number[] | null;
           updated_at?: string;
           van_park?: number | null;
@@ -364,6 +383,8 @@ export type Database = {
           trail_length?: string | null;
           trail_length_id?: number | null;
           trail_name?: string | null;
+          trailhead_width_m?: number | null;
+          trailhead_width_method?: string | null;
           type_ids?: number[] | null;
           updated_at?: string;
           van_park?: number | null;

@@ -76,26 +76,41 @@ export type SurveyItem = {
   type: string;
   notes: string | null;
   item_order: number;
+  lat: number | null;
+  lng: number | null;
+  distance_m: number | null;
+  running_slope_percent: number | null;
+  cross_slope_percent: number | null;
+  width_m: number | null;
+  width_method: string | null;
 };
+
+const ITEM_COLUMNS =
+  'id, type, notes, item_order, lat, lng, distance_m, running_slope_percent, cross_slope_percent, width_m, width_method';
 
 export async function getSurveyItems(surveyId: string): Promise<SurveyItem[]> {
   const { data, error } = await supabase
     .from('survey_items')
-    .select('id, type, notes, item_order')
+    .select(ITEM_COLUMNS)
     .eq('survey_id', surveyId)
     .order('item_order', { ascending: true });
   if (error) throw new Error(`Error loading pins: ${error.message}`);
   return data;
 }
 
-// hardcoded until GPS is integrated
-const PLACEHOLDER_LAT = 37.8719;
-const PLACEHOLDER_LNG = -122.2585;
+// Where the pin was dropped and what was measured there. Every field is
+// optional: no GPS fix yet, or the surveyor skipped a measurement.
+export type NewSurveyItem = {
+  type: string;
+  notes: string;
+  spot: { latitude: number; longitude: number; distanceMeters: number } | null;
+  slope: { runningSlopePercent: number; crossSlopePercent: number } | null;
+  width: { meters: number; method: 'camera' | 'manual' } | null;
+};
 
 export async function addSurveyItem(
   surveyId: string,
-  type: string,
-  notes: string,
+  item: NewSurveyItem,
 ): Promise<SurveyItem> {
   const { data: latest, error: orderError } = await supabase
     .from('survey_items')
@@ -112,16 +127,59 @@ export async function addSurveyItem(
     .from('survey_items')
     .insert({
       survey_id: surveyId,
-      type,
+      type: item.type,
       item_order: (latest?.item_order ?? -1) + 1,
-      lat: PLACEHOLDER_LAT,
-      lng: PLACEHOLDER_LNG,
-      notes: notes.trim() || null,
+      lat: item.spot?.latitude ?? null,
+      lng: item.spot?.longitude ?? null,
+      distance_m: item.spot?.distanceMeters ?? null,
+      running_slope_percent: item.slope?.runningSlopePercent ?? null,
+      cross_slope_percent: item.slope?.crossSlopePercent ?? null,
+      width_m: item.width?.meters ?? null,
+      width_method: item.width?.method ?? null,
+      notes: item.notes.trim() || null,
     })
-    .select('id, type, notes, item_order')
+    .select(ITEM_COLUMNS)
     .single();
   if (error) throw new Error(`Error saving pin: ${error.message}`);
   return data;
+}
+
+export type TrailheadWidth = { meters: number; method: string | null };
+
+export async function getTrailheadWidth(
+  surveyId: string,
+): Promise<TrailheadWidth | null> {
+  const { data, error } = await supabase
+    .from('surveys')
+    .select('trailhead_width_m, trailhead_width_method')
+    .eq('id', surveyId)
+    .maybeSingle();
+  if (error) throw new Error(`Error loading trailhead width: ${error.message}`);
+  if (data?.trailhead_width_m == null) return null;
+  return {
+    meters: data.trailhead_width_m,
+    method: data.trailhead_width_method,
+  };
+}
+
+// Only while the survey is a draft, like submitSurvey
+export async function saveTrailheadWidth(
+  surveyId: string,
+  width: { meters: number; method: 'camera' | 'manual' },
+): Promise<void> {
+  const { data, error } = await supabase
+    .from('surveys')
+    .update({
+      trailhead_width_m: width.meters,
+      trailhead_width_method: width.method,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', surveyId)
+    .eq('status', 'draft')
+    .select('id')
+    .maybeSingle();
+  if (error) throw new Error(`Error saving trailhead width: ${error.message}`);
+  if (!data) throw new Error("The trailhead width couldn't be saved.");
 }
 
 export type MySurvey = {
