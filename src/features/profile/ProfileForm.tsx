@@ -11,7 +11,7 @@ import { createProfile, updateProfile } from '~/api/supabase/queries/profiles';
 import MobilityChips from './MobilityChips';
 
 // Stores numbers as +<country code><number>; 10-digit numbers are assumed to be US.
-function normalizePhone(input: string): string | null {
+export function normalizePhone(input: string): string | null {
   const digits = input.replace(/\D/g, '');
   if (input.trim().startsWith('+'))
     return /^[1-9]\d{6,14}$/.test(digits) ? `+${digits}` : null;

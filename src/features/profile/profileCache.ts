@@ -20,6 +20,8 @@ const fieldChecks: Record<keyof Profile, (value: unknown) => boolean> = {
   affiliation: isStringOrNull,
   mobility_device: isStringOrNull,
   created_at: isString,
+  profile_picture: isStringOrNull,
+  saved_trails: v => Array.isArray(v) && v.every(id => typeof id === 'string'),
 };
 
 function isCachedProfile(value: unknown, userId: string): value is Profile {

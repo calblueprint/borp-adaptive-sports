@@ -30,3 +30,9 @@ export async function createSite(
     );
   return data;
 }
+
+export async function fetchSurveyedSiteIds(): Promise<Set<string>> {
+  const { data, error } = await supabase.from('surveys').select('site_id');
+  if (error) throw error;
+  return new Set(data.flatMap(row => (row.site_id ? [row.site_id] : [])));
+}

@@ -21,6 +21,7 @@ const ProfileContext = createContext<{
   isLoading: boolean;
   error: string | null;
   reload: () => void;
+  patchProfile: (changes: Partial<Profile>) => void;
 } | null>(null);
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
@@ -29,15 +30,23 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<ProfileState | null>(null);
   const [version, setVersion] = useState(0);
   const reload = useCallback(() => {
-    setState(null);
+    setState(current => (current?.error ? null : current));
     setVersion(value => value + 1);
+  }, []);
+
+  // changes the profile in memory so the screen updates instantly
+  const patchProfile = useCallback((changes: Partial<Profile>) => {
+    setState(current =>
+      current?.profile
+        ? { ...current, profile: { ...current.profile, ...changes } }
+        : current,
+    );
   }, []);
 
   useEffect(() => {
     let active = true;
-    setState(null);
     async function loadProfile(id: string) {
-      const cached = await readCachedProfile(id);
+      const cached = version === 0 ? await readCachedProfile(id) : null;
       if (!active) return;
       if (cached) setState({ userId: id, profile: cached, error: null });
       try {
@@ -70,6 +79,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
         isLoading: !!userId && !current,
         error: current?.error ?? null,
         reload,
+        patchProfile,
       }}
     >
       {children}
