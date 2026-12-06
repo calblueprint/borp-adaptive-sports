@@ -14,9 +14,11 @@ export function trackPath(deviceId: string, deviceSessionId: string) {
   return `${deviceId}/${deviceSessionId}.json.gz`;
 }
 
-async function requireSignIn() {
+// The signed-in user's id. The insert policy requires recorded_by to be it.
+async function requireSignIn(): Promise<string> {
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new Error('Sign in to upload the route.');
+  return data.session.user.id;
 }
 
 /**
@@ -30,7 +32,7 @@ export const uploadTrailSession: TrailUploader = async (
   session: TrailSession,
   { deviceId, deviceSessionId },
 ) => {
-  await requireSignIn();
+  const userId = await requireSignIn();
 
   const path = trackPath(deviceId, deviceSessionId);
   const bytes = gzipTrack(session);
@@ -57,6 +59,7 @@ export const uploadTrailSession: TrailUploader = async (
     {
       device_id: deviceId,
       device_session_id: deviceSessionId,
+      recorded_by: userId,
       survey_id: session.surveyId ?? null,
       elevation_absolute: elevation?.absolute ?? null,
       elevation_gain_m: elevation?.gainMeters ?? null,

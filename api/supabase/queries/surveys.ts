@@ -82,11 +82,10 @@ export type SurveyItem = {
   running_slope_percent: number | null;
   cross_slope_percent: number | null;
   width_m: number | null;
-  width_method: string | null;
 };
 
 const ITEM_COLUMNS =
-  'id, type, notes, item_order, lat, lng, distance_m, running_slope_percent, cross_slope_percent, width_m, width_method';
+  'id, type, notes, item_order, lat, lng, distance_m, running_slope_percent, cross_slope_percent, width_m';
 
 export async function getSurveyItems(surveyId: string): Promise<SurveyItem[]> {
   const { data, error } = await supabase
@@ -105,7 +104,7 @@ export type NewSurveyItem = {
   notes: string;
   spot: { latitude: number; longitude: number; distanceMeters: number } | null;
   slope: { runningSlopePercent: number; crossSlopePercent: number } | null;
-  width: { meters: number; method: 'camera' | 'manual' } | null;
+  widthMeters: number | null;
 };
 
 export async function addSurveyItem(
@@ -134,8 +133,7 @@ export async function addSurveyItem(
       distance_m: item.spot?.distanceMeters ?? null,
       running_slope_percent: item.slope?.runningSlopePercent ?? null,
       cross_slope_percent: item.slope?.crossSlopePercent ?? null,
-      width_m: item.width?.meters ?? null,
-      width_method: item.width?.method ?? null,
+      width_m: item.widthMeters,
       notes: item.notes.trim() || null,
     })
     .select(ITEM_COLUMNS)
@@ -144,34 +142,28 @@ export async function addSurveyItem(
   return data;
 }
 
-export type TrailheadWidth = { meters: number; method: string | null };
-
+// The trailhead width in metres, or null if it hasn't been measured
 export async function getTrailheadWidth(
   surveyId: string,
-): Promise<TrailheadWidth | null> {
+): Promise<number | null> {
   const { data, error } = await supabase
     .from('surveys')
-    .select('trailhead_width_m, trailhead_width_method')
+    .select('trailhead_width_m')
     .eq('id', surveyId)
     .maybeSingle();
   if (error) throw new Error(`Error loading trailhead width: ${error.message}`);
-  if (data?.trailhead_width_m == null) return null;
-  return {
-    meters: data.trailhead_width_m,
-    method: data.trailhead_width_method,
-  };
+  return data?.trailhead_width_m ?? null;
 }
 
 // Only while the survey is a draft, like submitSurvey
 export async function saveTrailheadWidth(
   surveyId: string,
-  width: { meters: number; method: 'camera' | 'manual' },
+  meters: number,
 ): Promise<void> {
   const { data, error } = await supabase
     .from('surveys')
     .update({
-      trailhead_width_m: width.meters,
-      trailhead_width_method: width.method,
+      trailhead_width_m: meters,
       updated_at: new Date().toISOString(),
     })
     .eq('id', surveyId)

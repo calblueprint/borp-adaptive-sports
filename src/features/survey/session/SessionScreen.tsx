@@ -88,11 +88,7 @@ export default function SessionScreen() {
     getTrailheadWidth(surveyId)
       .then(found => {
         if (!active) return;
-        if (found)
-          setTrailhead({
-            meters: found.meters,
-            method: found.method === 'camera' ? 'camera' : 'manual',
-          });
+        if (found !== null) setTrailhead({ meters: found });
         else setTool(current => current ?? 'trailhead');
       })
       .catch(() => {})
@@ -113,7 +109,7 @@ export default function SessionScreen() {
       }
       setTrailheadSaving(true);
       try {
-        await saveTrailheadWidth(surveyId, value);
+        await saveTrailheadWidth(surveyId, value.meters);
         setTrailhead(value);
         setTool(null);
       } catch (e) {
@@ -159,7 +155,7 @@ export default function SessionScreen() {
         notes,
         spot: recorder.currentSpot(),
         slope,
-        width,
+        widthMeters: width?.meters ?? null,
       });
       setItems(prev => [...(prev ?? []), item]);
 

@@ -51,7 +51,7 @@ export default function SessionSummary({
   useEffect(() => {
     let active = true;
     getTrailheadWidth(surveyId)
-      .then(found => active && setTrailheadMeters(found?.meters ?? null))
+      .then(found => active && setTrailheadMeters(found))
       .catch(() => {});
     return () => {
       active = false;

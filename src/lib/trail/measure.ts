@@ -3,9 +3,7 @@
 
 export type Vector3 = { x: number; y: number; z: number };
 
-export type WidthMethod = 'camera' | 'manual';
-
-export type WidthMeasurement = { meters: number; method: WidthMethod };
+export type WidthMeasurement = { meters: number };
 
 export type SlopeMeasurement = {
   runningSlopePercent: number;

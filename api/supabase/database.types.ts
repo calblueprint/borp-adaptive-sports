@@ -66,6 +66,7 @@ export type Database = {
           mobility_device: string | null;
           name: string;
           phone_number: string | null;
+          profile_picture: string | null;
           role: Database['public']['Enums']['role'];
         };
         ComputedFields: never;
@@ -77,6 +78,7 @@ export type Database = {
           mobility_device?: string | null;
           name: string;
           phone_number?: string | null;
+          profile_picture?: string | null;
           role?: Database['public']['Enums']['role'];
         };
         Update: {
@@ -87,9 +89,49 @@ export type Database = {
           mobility_device?: string | null;
           name?: string;
           phone_number?: string | null;
+          profile_picture?: string | null;
           role?: Database['public']['Enums']['role'];
         };
         Relationships: [];
+      };
+      recordings: {
+        Row: {
+          created_at: string;
+          duration_ms: number;
+          id: string;
+          mime_type: string;
+          section: string;
+          storage_path: string;
+          survey_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          duration_ms: number;
+          id: string;
+          mime_type?: string;
+          section: string;
+          storage_path: string;
+          survey_id: string;
+        };
+        Update: {
+          created_at?: string;
+          duration_ms?: number;
+          id?: string;
+          mime_type?: string;
+          section?: string;
+          storage_path?: string;
+          survey_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'recordings_survey_id_fkey';
+            columns: ['survey_id'];
+            isOneToOne: false;
+            referencedRelation: 'surveys';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       sites: {
         Row: {
@@ -174,7 +216,6 @@ export type Database = {
           survey_id: string;
           type: string;
           width_m: number | null;
-          width_method: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -190,7 +231,6 @@ export type Database = {
           survey_id: string;
           type: string;
           width_m?: number | null;
-          width_method?: string | null;
         };
         Update: {
           created_at?: string;
@@ -205,7 +245,6 @@ export type Database = {
           survey_id?: string;
           type?: string;
           width_m?: number | null;
-          width_method?: string | null;
         };
         Relationships: [
           {
@@ -265,7 +304,6 @@ export type Database = {
           trail_length_id: number | null;
           trail_name: string | null;
           trailhead_width_m: number | null;
-          trailhead_width_method: string | null;
           type_ids: number[] | null;
           updated_at: string;
           van_park: number | null;
@@ -325,7 +363,6 @@ export type Database = {
           trail_length_id?: number | null;
           trail_name?: string | null;
           trailhead_width_m?: number | null;
-          trailhead_width_method?: string | null;
           type_ids?: number[] | null;
           updated_at?: string;
           van_park?: number | null;
@@ -384,7 +421,6 @@ export type Database = {
           trail_length_id?: number | null;
           trail_name?: string | null;
           trailhead_width_m?: number | null;
-          trailhead_width_method?: string | null;
           type_ids?: number[] | null;
           updated_at?: string;
           van_park?: number | null;

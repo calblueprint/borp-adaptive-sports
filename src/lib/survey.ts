@@ -40,7 +40,6 @@ export type SurveyAnswersRow = Omit<
   | 'wp_error'
   // Measured during the trail session, not part of the pre-survey form
   | 'trailhead_width_m'
-  | 'trailhead_width_method'
 >;
 
 // Which part of the website's POST /surveys body an answer goes in.

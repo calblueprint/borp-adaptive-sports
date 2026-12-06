@@ -1,4 +1,4 @@
-import type { WidthMeasurement, WidthMethod } from '@/lib/trail/measure';
+import type { WidthMeasurement } from '@/lib/trail/measure';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -31,6 +31,9 @@ const DEFAULT_PHONE_HEIGHT_M = 1.2;
 const MIN_PHONE_HEIGHT_M = 0.3;
 const MAX_PHONE_HEIGHT_M = 2.2;
 
+// Which way the surveyor is measuring; only picks the tab, not saved
+type Mode = 'camera' | 'manual';
+
 const inchesText = (meters: number) =>
   String(Math.round(meters / METERS_PER_INCH));
 
@@ -47,7 +50,7 @@ export default function WidthTool({
   onChange,
   disabled = false,
 }: WidthToolProps) {
-  const [method, setMethod] = useState<WidthMethod>('camera');
+  const [mode, setMode] = useState<Mode>('camera');
 
   if (value) {
     return (
@@ -55,7 +58,6 @@ export default function WidthTool({
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.saved} accessibilityLiveRegion="polite">
           {formatWidth(value.meters)}
-          {value.method === 'camera' ? ' · camera' : ' · measured'}
         </Text>
         <TextLink
           text="Measure again"
@@ -76,14 +78,14 @@ export default function WidthTool({
             ['manual', 'Type a measurement'],
           ] as const
         ).map(([key, label]) => {
-          const selected = method === key;
+          const selected = mode === key;
           return (
             <Pressable
               key={key}
               accessibilityRole="radio"
               accessibilityState={{ selected, disabled }}
               disabled={disabled}
-              onPress={() => setMethod(key)}
+              onPress={() => setMode(key)}
               style={({ pressed }) => [
                 styles.mode,
                 selected && styles.modeSelected,
@@ -99,7 +101,7 @@ export default function WidthTool({
           );
         })}
       </View>
-      {method === 'camera' ? (
+      {mode === 'camera' ? (
         <CameraWidth onChange={onChange} disabled={disabled} />
       ) : (
         <ManualWidth onChange={onChange} disabled={disabled} />
@@ -157,9 +159,7 @@ function ManualWidth({
       <Button
         text="Save width"
         variant="secondary"
-        onPress={() =>
-          meters !== null && onChange({ meters, method: 'manual' })
-        }
+        onPress={() => meters !== null && onChange({ meters })}
         disabled={disabled || meters === null}
       />
     </>
@@ -241,7 +241,7 @@ function CameraWidth({
       );
       return;
     }
-    onChange({ meters: rounded, method: 'camera' });
+    onChange({ meters: rounded });
   };
 
   if (!permission) return null;
@@ -322,7 +322,7 @@ function CameraWidth({
       {rough !== null && (
         <TextLink
           text={`Save ${formatFeetInches(rough)} anyway`}
-          onPress={() => onChange({ meters: rough, method: 'camera' })}
+          onPress={() => onChange({ meters: rough })}
           disabled={disabled}
         />
       )}

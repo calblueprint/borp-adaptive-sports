@@ -22,10 +22,7 @@ begin;
 alter table public.surveys
   add column if not exists trailhead_width_m double precision
     constraint surveys_trailhead_width_m_check
-    check (trailhead_width_m > 0 and trailhead_width_m <= 30),
-  add column if not exists trailhead_width_method text
-    constraint surveys_trailhead_width_method_check
-    check (trailhead_width_method in ('camera', 'manual'));
+    check (trailhead_width_m > 0 and trailhead_width_m <= 30);
 
 alter table public.survey_items
   -- Metres walked since the session started when the pin was dropped
@@ -42,9 +39,6 @@ alter table public.survey_items
     check (cross_slope_percent >= 0 and cross_slope_percent <= 100),
   add column if not exists width_m double precision
     constraint survey_items_width_m_check
-    check (width_m > 0 and width_m <= 30),
-  add column if not exists width_method text
-    constraint survey_items_width_method_check
-    check (width_method in ('camera', 'manual'));
+    check (width_m > 0 and width_m <= 30);
 
 commit;
