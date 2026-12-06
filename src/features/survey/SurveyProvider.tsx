@@ -1,4 +1,5 @@
 import type { LocalPhoto } from '@/lib/photos';
+import type { LocalRecording } from '@/lib/recordings';
 import type { Answers } from '@/lib/survey';
 import { createContext, useContext, useState } from 'react';
 
@@ -10,6 +11,10 @@ type SurveyContextValue = {
   setAnswers: React.Dispatch<React.SetStateAction<Answers>>;
   photos: Record<string, LocalPhoto[]>;
   setPhotos: React.Dispatch<React.SetStateAction<Record<string, LocalPhoto[]>>>;
+  recordings: Record<string, LocalRecording[]>;
+  setRecordings: React.Dispatch<
+    React.SetStateAction<Record<string, LocalRecording[]>>
+  >;
   surveyId: string | null;
   siteName: string | null;
   startSession: (surveyId: string, siteName: string | null) => void;
@@ -20,6 +25,9 @@ const SurveyContext = createContext<SurveyContextValue | null>(null);
 export function SurveyProvider({ children }: { children: React.ReactNode }) {
   const [answers, setAnswers] = useState<Answers>({});
   const [photos, setPhotos] = useState<Record<string, LocalPhoto[]>>({});
+  const [recordings, setRecordings] = useState<
+    Record<string, LocalRecording[]>
+  >({});
   const [surveyId, setSurveyId] = useState<string | null>(null);
   const [siteName, setSiteName] = useState<string | null>(null);
 
@@ -35,6 +43,8 @@ export function SurveyProvider({ children }: { children: React.ReactNode }) {
         setAnswers,
         photos,
         setPhotos,
+        recordings,
+        setRecordings,
         surveyId,
         siteName,
         startSession,

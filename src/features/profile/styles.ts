@@ -26,6 +26,7 @@ export default StyleSheet.create({
     backgroundColor: colors.mapLand,
   },
   surveyText: { flex: 1, gap: 2 },
+  voiceNotes: { gap: 8, paddingVertical: 4 },
   screen: { flex: 1, paddingHorizontal: 16, paddingTop: 8 },
   chips: {
     flexDirection: 'row',

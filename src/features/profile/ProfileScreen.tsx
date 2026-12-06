@@ -20,6 +20,7 @@ export default function ProfileScreen() {
   const { signOut, busy, error: signOutError } = useSignOut();
   const [surveys, setSurveys] = useState<MySurvey[]>([]);
   const [surveysError, setSurveysError] = useState<string | null>(null);
+  const [expandedSurveyId, setExpandedSurveyId] = useState<string | null>(null);
 
   const userId = session?.user.id;
 
@@ -90,7 +91,14 @@ export default function ProfileScreen() {
           <Text style={styles.error}>Error: {surveysError}</Text>
         )}
         {surveys.map(s => (
-          <SurveyRow key={s.id} survey={s} />
+          <SurveyRow
+            key={s.id}
+            survey={s}
+            expanded={expandedSurveyId === s.id}
+            onToggle={() =>
+              setExpandedSurveyId(current => (current === s.id ? null : s.id))
+            }
+          />
         ))}
 
         {signOutError && (
