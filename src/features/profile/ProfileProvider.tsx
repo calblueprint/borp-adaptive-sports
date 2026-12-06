@@ -29,15 +29,14 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<ProfileState | null>(null);
   const [version, setVersion] = useState(0);
   const reload = useCallback(() => {
-    setState(null);
+    setState(current => (current?.error ? null : current));
     setVersion(value => value + 1);
   }, []);
 
   useEffect(() => {
     let active = true;
-    setState(null);
     async function loadProfile(id: string) {
-      const cached = await readCachedProfile(id);
+      const cached = version === 0 ? await readCachedProfile(id) : null;
       if (!active) return;
       if (cached) setState({ userId: id, profile: cached, error: null });
       try {
