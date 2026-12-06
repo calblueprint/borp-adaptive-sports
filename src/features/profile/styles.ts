@@ -44,4 +44,5 @@ export default StyleSheet.create({
   chipTextSelected: { color: colors.white },
   footer: { paddingVertical: 16 },
   logout: { marginTop: 24 },
+  gear: { alignSelf: 'flex-end' },
 });
