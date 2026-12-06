@@ -91,6 +91,45 @@ export type Database = {
         };
         Relationships: [];
       };
+      recordings: {
+        Row: {
+          created_at: string;
+          duration_ms: number;
+          id: string;
+          mime_type: string;
+          section: string;
+          storage_path: string;
+          survey_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          duration_ms: number;
+          id: string;
+          mime_type?: string;
+          section: string;
+          storage_path: string;
+          survey_id: string;
+        };
+        Update: {
+          created_at?: string;
+          duration_ms?: number;
+          id?: string;
+          mime_type?: string;
+          section?: string;
+          storage_path?: string;
+          survey_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'recordings_survey_id_fkey';
+            columns: ['survey_id'];
+            isOneToOne: false;
+            referencedRelation: 'surveys';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       sites: {
         Row: {
           city: string | null;

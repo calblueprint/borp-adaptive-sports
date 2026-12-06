@@ -1,13 +1,15 @@
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import BackButton from '@/components/BackButton/BackButton';
 import Button from '@/components/Button/Button';
 import PhotoPicker from '@/components/PhotoPicker/PhotoPicker';
 import Question from '@/components/Question/Question';
+import VoiceRecorder from '@/components/VoiceRecorder/VoiceRecorder';
 import { useAuth } from '@/features/auth/AuthProvider';
 import Camera from '@/icons/camera.svg';
+import Microphone from '@/icons/microphone.svg';
 import {
   AnswerValue,
   Question as QuestionData,
@@ -31,6 +33,8 @@ const sections = questionList.reduce<Record<string, QuestionData[]>>(
   {},
 );
 
+const supportsVoiceNotes = Platform.OS === 'ios' || Platform.OS === 'android';
+
 export default function SurveyScreen() {
   const { session } = useAuth();
   const { siteId, siteName } = useLocalSearchParams<{
@@ -41,10 +45,20 @@ export default function SurveyScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
-  const { answers, setAnswers, photos, setPhotos, surveyId, startSession } =
-    useSurvey();
+  const {
+    answers,
+    setAnswers,
+    photos,
+    setPhotos,
+    recordings,
+    setRecordings,
+    surveyId,
+    startSession,
+  } = useSurvey();
   const starting = useRef(false);
   const [openPhotos, setOpenPhotos] = useState<Record<string, boolean>>({});
+  const [recorderSection, setRecorderSection] = useState<string | null>(null);
+  const [recorderBusy, setRecorderBusy] = useState(false);
 
   const setAnswer = (q: QuestionData, value: AnswerValue) => {
     setAnswers(prev => ({ ...prev, [q.column]: value }));
@@ -58,6 +72,7 @@ export default function SurveyScreen() {
   };
 
   const handleStart = async () => {
+    if (recorderBusy) return;
     const found = validateAll(answers);
     setErrors(found);
     if (Object.keys(found).length > 0) {
@@ -125,32 +140,71 @@ export default function SurveyScreen() {
               <Text style={styles.sectionTitle} accessibilityRole="header">
                 {sectionName}
               </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Add a photo of ${sectionName.toLowerCase()}`}
-                accessibilityState={{ expanded: !!openPhotos[sectionName] }}
-                onPress={() =>
-                  setOpenPhotos(prev => ({
-                    ...prev,
-                    [sectionName]: !prev[sectionName],
-                  }))
-                }
-                style={({ pressed }) => [
-                  styles.cameraButton,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Camera width={20} height={20} />
-              </Pressable>
+              <View style={styles.attachmentButtons}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Add a photo of ${sectionName.toLowerCase()}`}
+                  accessibilityState={{ expanded: !!openPhotos[sectionName] }}
+                  disabled={recorderBusy}
+                  onPress={() =>
+                    setOpenPhotos(prev => ({
+                      ...prev,
+                      [sectionName]: !prev[sectionName],
+                    }))
+                  }
+                  style={({ pressed }) => [
+                    styles.attachmentButton,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Camera width={20} height={20} />
+                </Pressable>
+                {supportsVoiceNotes && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Voice notes for ${sectionName}`}
+                    accessibilityState={{
+                      expanded: recorderSection === sectionName,
+                    }}
+                    disabled={recorderBusy || saving}
+                    onPress={() =>
+                      setRecorderSection(current =>
+                        current === sectionName ? null : sectionName,
+                      )
+                    }
+                    style={({ pressed }) => [
+                      styles.attachmentButton,
+                      recorderSection === sectionName &&
+                        styles.attachmentButtonOpen,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Microphone width={20} height={20} />
+                  </Pressable>
+                )}
+              </View>
             </View>
             {(openPhotos[sectionName] ||
               (photos[sectionName]?.length ?? 0) > 0) && (
-              <View style={styles.photoPicker}>
+              <View style={styles.attachmentPicker}>
                 <PhotoPicker
                   photos={photos[sectionName] ?? []}
                   onChange={next =>
                     setPhotos(prev => ({ ...prev, [sectionName]: next }))
                   }
+                  disabled={recorderBusy}
+                />
+              </View>
+            )}
+            {recorderSection === sectionName && (
+              <View style={styles.attachmentPicker}>
+                <VoiceRecorder
+                  clips={recordings[sectionName] ?? []}
+                  onChange={next =>
+                    setRecordings(prev => ({ ...prev, [sectionName]: next }))
+                  }
+                  onBusyChange={setRecorderBusy}
+                  disabled={saving}
                 />
               </View>
             )}
@@ -169,7 +223,7 @@ export default function SurveyScreen() {
         <Button
           text={saving ? 'Starting…' : 'Start trail session'}
           onPress={handleStart}
-          disabled={saving}
+          disabled={saving || recorderBusy}
           style={styles.reviewButton}
         />
         {message !== '' && <Text style={styles.message}>{message}</Text>}
