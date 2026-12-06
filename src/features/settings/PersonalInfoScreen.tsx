@@ -13,7 +13,7 @@ import { useProfilePictureUrl } from '@/features/profile/useProfilePictureUrl';
 import CameraLarge from '@/icons/camera-large.svg';
 import { uploadProfilePicture } from '~/api/supabase/queries/profilePictures';
 import { updateProfile } from '~/api/supabase/queries/profiles';
-import fillerImage from '~/assets/bp-icon.png';
+import fillerImage from '~/assets/default-profile-account.png';
 import styles from './styles';
 
 export default function PersonalInfoScreen() {
@@ -86,8 +86,21 @@ export default function PersonalInfoScreen() {
   }
 
   function removePicture() {
-    setPicked(null);
-    setRemoved(true);
+    Alert.alert(
+      'Remove photo?',
+      'Your profile picture will be removed when you save.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: () => {
+            setPicked(null);
+            setRemoved(true);
+          },
+        },
+      ],
+    );
   }
 
   async function save() {

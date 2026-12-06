@@ -11,7 +11,7 @@ import { useProfile } from '@/features/profile/ProfileProvider';
 import { useProfilePictureUrl } from '@/features/profile/useProfilePictureUrl';
 import SettingsIcon from '@/icons/settings.svg';
 import { fetchMySurveys } from '~/api/supabase/queries/surveys';
-import fillerImage from '~/assets/bp-icon.png';
+import fillerImage from '~/assets/default-profile-account.png';
 import styles from './styles';
 import SurveyRow from './SurveyRow';
 
