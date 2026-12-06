@@ -10,6 +10,7 @@ export type Profile = Pick<
   | 'affiliation'
   | 'mobility_device'
   | 'created_at'
+  | 'profile_picture'
 >;
 
 // The fields a user fills in on the profile form
@@ -17,6 +18,10 @@ export type ProfileDetails = Pick<
   Profile,
   'name' | 'phone_number' | 'affiliation' | 'mobility_device'
 >;
+
+export type ProfileUpdate = Partial<ProfileDetails> & {
+  profile_picture?: string | null;
+};
 
 // Choices for profiles.mobility_device, shared by profile setup and
 // "How you go on trails" so both store the same values
