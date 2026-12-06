@@ -12,6 +12,7 @@ import {
   statusLabel,
 } from '@/lib/format';
 import { answerLabel, pinTypeLabel, questionList } from '@/lib/survey';
+import { formatWidth } from '@/lib/trail/measure';
 import { fetchSurveyDetails } from '~/api/supabase/queries/admin';
 import {
   InfoRow,
@@ -70,6 +71,13 @@ export default function AdminSurveyScreen() {
       value: formatShortDate(survey.submitted_at) || 'Not yet',
     },
     { label: 'Version', value: String(survey.version) },
+    {
+      label: 'Trailhead width',
+      value:
+        survey.trailhead_width_m === null
+          ? 'Not measured'
+          : formatWidth(survey.trailhead_width_m),
+    },
   ];
 
   return (

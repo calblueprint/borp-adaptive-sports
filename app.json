@@ -30,7 +30,28 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow BORP Adaptive Sports to record your route while you survey a trail."
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "Allow BORP Adaptive Sports to use the barometer and motion sensors to measure elevation and trail slope."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow BORP Adaptive Sports to use the camera to aim at the far edge of the trail and measure its width.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ]
     ]
   }
 }

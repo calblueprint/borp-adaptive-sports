@@ -14,12 +14,13 @@ import {
   SurveyItem,
 } from '~/api/supabase/queries/surveys';
 import PinRow from '../PinRow/PinRow';
+import SessionSummary from '../summary/SessionSummary';
 import { useSurvey } from '../SurveyProvider';
 import styles from './styles';
 
 export default function ReviewScreen() {
   const router = useRouter();
-  const { answers, photos, surveyId, siteName } = useSurvey();
+  const { answers, photos, surveyId, siteName, recorder } = useSurvey();
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState('');
   const [items, setItems] = useState<SurveyItem[] | null>(null);
@@ -45,6 +46,11 @@ export default function ReviewScreen() {
     setSending(true);
     setMessage('');
     try {
+      // One more try at uploading the route first, so BORP sees it with the
+      // survey. If there's still no signal it stays on the phone and uploads
+      // after the next session.
+      if (recorder.result && recorder.upload !== 'uploaded')
+        await recorder.retryUpload();
       await submitSurvey(toRow(answers), surveyId);
 
       const allPhotos = Object.values(photos).flat();
@@ -98,6 +104,17 @@ export default function ReviewScreen() {
             {siteName ?? 'Trail survey'}
           </Text>
           <Text style={styles.subtitle}>{pinSummary}</Text>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle} accessibilityRole="header">
+            Session
+          </Text>
+          <SessionSummary
+            surveyId={surveyId}
+            recorder={recorder}
+            items={items}
+          />
         </View>
 
         <View style={styles.section}>
