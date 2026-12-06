@@ -6,7 +6,7 @@ export async function fetchProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase
     .from('profiles')
     .select(
-      'id, name, email, role, phone_number, affiliation, mobility_device, created_at, profile_picture',
+      'id, name, email, role, phone_number, affiliation, mobility_device, created_at, profile_picture, saved_trails',
     )
     .eq('id', userId)
     .maybeSingle();

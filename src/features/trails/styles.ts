@@ -54,6 +54,15 @@ export default StyleSheet.create({
 
   card: { gap: 6 },
   image: { width: '100%', height: 200, borderRadius: 20 },
+  heartButton: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   name: { ...typography.p1, fontWeight: '600', color: colors.black },
   meta: { ...typography.p2, color: colors.gray },
   backdrop: { flex: 1, justifyContent: 'flex-end' },

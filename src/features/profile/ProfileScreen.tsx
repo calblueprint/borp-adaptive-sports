@@ -9,6 +9,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { useSignOut } from '@/features/auth/useSignOut';
 import { useProfile } from '@/features/profile/ProfileProvider';
 import { useProfilePictureUrl } from '@/features/profile/useProfilePictureUrl';
+import SavedSection from '@/features/saved/SavedSection';
 import SettingsIcon from '@/icons/settings.svg';
 import { fetchMySurveys } from '~/api/supabase/queries/surveys';
 import fillerImage from '~/assets/default-profile-account.png';
@@ -106,6 +107,8 @@ export default function ProfileScreen() {
         {surveys.map(s => (
           <SurveyRow key={s.id} survey={s} />
         ))}
+
+        <SavedSection />
 
         {signOutError && (
           <Text style={styles.error} accessibilityRole="alert">

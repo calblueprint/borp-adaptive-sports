@@ -11,6 +11,7 @@ export type Profile = Pick<
   | 'mobility_device'
   | 'created_at'
   | 'profile_picture'
+  | 'saved_trails'
 >;
 
 // The fields a user fills in on the profile form
@@ -21,6 +22,7 @@ export type ProfileDetails = Pick<
 
 export type ProfileUpdate = Partial<ProfileDetails> & {
   profile_picture?: string | null;
+  saved_trails?: string[];
 };
 
 // Choices for profiles.mobility_device, shared by profile setup and

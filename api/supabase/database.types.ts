@@ -68,6 +68,7 @@ export type Database = {
           phone_number: string | null;
           profile_picture: string | null;
           role: Database['public']['Enums']['role'];
+          saved_trails: string[];
         };
         ComputedFields: never;
         Insert: {
@@ -80,6 +81,7 @@ export type Database = {
           phone_number?: string | null;
           profile_picture?: string | null;
           role?: Database['public']['Enums']['role'];
+          saved_trails?: string[];
         };
         Update: {
           affiliation?: string | null;
@@ -91,6 +93,7 @@ export type Database = {
           phone_number?: string | null;
           profile_picture?: string | null;
           role?: Database['public']['Enums']['role'];
+          saved_trails?: string[];
         };
         Relationships: [];
       };
@@ -205,34 +208,46 @@ export type Database = {
       survey_items: {
         Row: {
           created_at: string;
+          cross_slope_percent: number | null;
+          distance_m: number | null;
           id: string;
           item_order: number;
           lat: number | null;
           lng: number | null;
           notes: string | null;
+          running_slope_percent: number | null;
           survey_id: string;
           type: string;
+          width_m: number | null;
         };
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          cross_slope_percent?: number | null;
+          distance_m?: number | null;
           id?: string;
           item_order: number;
           lat?: number | null;
           lng?: number | null;
           notes?: string | null;
+          running_slope_percent?: number | null;
           survey_id: string;
           type: string;
+          width_m?: number | null;
         };
         Update: {
           created_at?: string;
+          cross_slope_percent?: number | null;
+          distance_m?: number | null;
           id?: string;
           item_order?: number;
           lat?: number | null;
           lng?: number | null;
           notes?: string | null;
+          running_slope_percent?: number | null;
           survey_id?: string;
           type?: string;
+          width_m?: number | null;
         };
         Relationships: [
           {
@@ -291,6 +306,7 @@ export type Database = {
           trail_length: string | null;
           trail_length_id: number | null;
           trail_name: string | null;
+          trailhead_width_m: number | null;
           type_ids: number[] | null;
           updated_at: string;
           van_park: number | null;
@@ -349,6 +365,7 @@ export type Database = {
           trail_length?: string | null;
           trail_length_id?: number | null;
           trail_name?: string | null;
+          trailhead_width_m?: number | null;
           type_ids?: number[] | null;
           updated_at?: string;
           van_park?: number | null;
@@ -406,6 +423,7 @@ export type Database = {
           trail_length?: string | null;
           trail_length_id?: number | null;
           trail_name?: string | null;
+          trailhead_width_m?: number | null;
           type_ids?: number[] | null;
           updated_at?: string;
           van_park?: number | null;
