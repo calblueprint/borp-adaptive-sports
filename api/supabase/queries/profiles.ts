@@ -1,4 +1,4 @@
-import type { Profile, ProfileDetails } from '@/lib/profiles';
+import type { Profile, ProfileDetails, ProfileUpdate } from '@/lib/profiles';
 import type { User } from '@supabase/supabase-js';
 import supabase from '../client';
 
@@ -6,7 +6,7 @@ export async function fetchProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase
     .from('profiles')
     .select(
-      'id, name, email, role, phone_number, affiliation, mobility_device, created_at',
+      'id, name, email, role, phone_number, affiliation, mobility_device, created_at, profile_picture',
     )
     .eq('id', userId)
     .maybeSingle();
@@ -22,7 +22,7 @@ export async function createProfile(user: User, details: ProfileDetails) {
   if (error) throw error;
 }
 
-export async function updateProfile(userId: string, details: ProfileDetails) {
+export async function updateProfile(userId: string, details: ProfileUpdate) {
   const { error } = await supabase
     .from('profiles')
     .update(details)

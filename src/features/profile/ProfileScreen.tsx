@@ -8,6 +8,8 @@ import Header from '@/components/Header/Header';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSignOut } from '@/features/auth/useSignOut';
 import { useProfile } from '@/features/profile/ProfileProvider';
+import { useProfilePictureUrl } from '@/features/profile/useProfilePictureUrl';
+import SettingsIcon from '@/icons/settings.svg';
 import { fetchMySurveys } from '~/api/supabase/queries/surveys';
 import fillerImage from '~/assets/bp-icon.png';
 import styles from './styles';
@@ -22,6 +24,7 @@ export default function ProfileScreen() {
   const [surveysError, setSurveysError] = useState<string | null>(null);
 
   const userId = session?.user.id;
+  const profilePictureUrl = useProfilePictureUrl(profile?.profile_picture);
 
   // Tab screens stay mounted, so refetch each time Profile is opened
   // (e.g. after sending a survey)
@@ -56,7 +59,18 @@ export default function ProfileScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <Header />
       <ScrollView contentContainerStyle={styles.content}>
-        <Image source={fillerImage} style={styles.avatar} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Settings"
+          onPress={() => router.push('/settings')}
+          style={styles.gear}
+        >
+          <SettingsIcon width={24} height={24} />
+        </Pressable>
+        <Image
+          source={profilePictureUrl ? { uri: profilePictureUrl } : fillerImage}
+          style={styles.avatar}
+        />
         <Text style={styles.name}>{profile?.name}</Text>
         <Text style={styles.meta}>Volunteer since {since}</Text>
 
